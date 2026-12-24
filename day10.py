@@ -2,7 +2,7 @@ import copy
 import math
 from z3 import Solver, Int, solve, Optimize, simplify, Real
 
-TEST = 0
+TEST = 1
 import collections
 
 path = "inputs/day10/real.txt"
@@ -66,6 +66,55 @@ def solve_grid_part1(grid):
                 ret += bfs(i, j)
     return ret
 
+def solve_grid_part2(grid):
+    n, m = len(grid), len(grid[0])
+
+    def apply_change(point, dir):
+        return (point[0] + dir[0], point[1] + dir[1])
+    def is_position_valid(point):
+        i, j = point
+        if i < 0 or i >= n or j < 0 or j >= m:
+            return False
+        return grid[i][j] != '#'
+    def try_apply_change(point, dir):
+        changed = apply_change(point, dir)
+        return changed if is_position_valid(changed) else point
+    def get_nexts(points):
+        nexts = []
+        for dir in ((-1, 0), (1, 0), (0, 1), (0, -1)):
+            candidate = [try_apply_change(point, dir) for point in points]
+            nexts.append(tuple(candidate))
+        return nexts
+
+    start_positions = []
+    end_positions = []
+    for i in range(n):
+        for j in range(m):
+            if grid[i][j] == '@':
+                start_positions.append((i, j))
+            elif grid[i][j] == 'S':
+                end_positions.append((i, j))
+
+    start = tuple(start_positions)
+    end = tuple(end_positions)
+
+    cur = [start]
+    visited = set(cur)
+    for round in range(1, n * m * 100000):
+        nx = []
+        for points in cur:
+            for new_points in get_nexts(points):
+                if new_points not in visited:
+                    if new_points == end:
+                        return round
+                    nx.append(new_points)
+                    visited.add(new_points)
+        cur = nx
+        # print(cur)
+        if not cur:
+             break
+    return -1
+
 
 def print_grid(grid):
     [print(''.join(row)) for row in grid]
@@ -73,7 +122,8 @@ def print_grid(grid):
 ret = 1
 for grid in grids:
     print_grid(grid)
-    moves = solve_grid_part1(grid)
+    moves = solve_grid_part2(grid)
     print(moves)
+    # break
     ret *= moves
 print(ret)
