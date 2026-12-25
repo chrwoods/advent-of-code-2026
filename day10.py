@@ -2,7 +2,7 @@ import copy
 import math
 from z3 import Solver, Int, solve, Optimize, simplify, Real
 
-TEST = 1
+TEST = 0
 import collections
 
 path = "inputs/day10/real.txt"
@@ -95,24 +95,35 @@ def solve_grid_part2(grid):
             elif grid[i][j] == 'S':
                 end_positions.append((i, j))
 
+
+
     start = tuple(start_positions)
     end = tuple(end_positions)
 
-    cur = [start]
-    visited = set(cur)
-    for round in range(1, n * m * 100000):
-        nx = []
+    def get_next_round(cur, visited):
+        nx = set()
         for points in cur:
             for new_points in get_nexts(points):
                 if new_points not in visited:
-                    if new_points == end:
-                        return round
-                    nx.append(new_points)
+                    nx.add(new_points)
                     visited.add(new_points)
-        cur = nx
-        # print(cur)
-        if not cur:
-             break
+        return nx
+
+    round = 1
+    side_a = {start}
+    visited_a = {start}
+    side_b = {end}
+    visited_b = {end}
+    while True:
+        side_a = get_next_round(side_a, visited_a)
+        if side_a & side_b:
+            return round
+        round += 1
+        # side_b = get_next_round(side_b, visited_b)
+        # if side_a & side_b:
+        #     return round
+        # round += 1
+
     return -1
 
 
